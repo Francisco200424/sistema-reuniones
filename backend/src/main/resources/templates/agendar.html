@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Solicitar Reunión Académica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-3 mb-4">
+    <span class="navbar-brand">Portal de Tutorías - Nueva Solicitud</span>
+    <a href="/dashboard" class="btn btn-outline-light btn-sm">Panel Principal</a>
+</nav>
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow p-4 bg-white rounded">
+        <h2 class="mb-4 text-center text-primary">Solicitar Nueva Reunión</h2>
+        <p class="text-muted text-center mb-4">Completa los campos para enviar la propuesta de cita a tu docente.</p>
+
+        <div th:if="${error}" class="alert alert-danger text-center fw-bold small mb-4" th:text="${error}">
+            Error de horario
+        </div>
+
+        <form th:action="@{/reuniones/agendar}" method="post">
+
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Seleccionar Maestro / Docente</label>
+                <select name="maestroId" class="form-select" required>
+                    <option value="" disabled selected>-- Elige un profesor --</option>
+                    <option th:each="m : ${maestros}"
+                            th:value="${m.id}"
+                            th:text="${m.nombre}"></option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Asignatura o Materia</label>
+                <select name="asignaturaId" class="form-select" required>
+                    <option value="" disabled selected>-- Elige la materia --</option>
+                    <option th:each="a : ${asignaturas}"
+                            th:value="${a.id}"
+                            th:text="${a.nombre} + ' (' + ${a.codigo} + ')'"></option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Fecha y Hora Propuesta</label>
+                <input type="datetime-local" name="fecha" class="form-control" required>
+                <div class="form-text">Recuerda elegir una fecha y hora en tiempo futuro.</div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Motivo de la Reunión / Dudas</label>
+                <textarea name="motivo" class="form-control" rows="4"
+                          placeholder="Escribe brevemente los temas o dudas académicas que deseas abordar..." required></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success btn-lg">Enviar Solicitud al Maestro</button>
+                <a href="/reuniones" class="btn btn-secondary">Cancelar y Volver</a>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="mt-4 card shadow-sm p-3 bg-white rounded">
+        <h5 class="text-secondary border-bottom pb-2">💡 Horarios de Atención de los Maestros</h5>
+        <ul class="list-group list-group-flush">
+            <li th:each="d : ${disponibilidades}" class="list-group-item px-0 d-flex justify-content-between align-items-center small">
+                <div>
+                    <strong th:text="${d.maestro?.nombre}">Maestro</strong>
+                    <span class="text-muted d-block" style="font-size: 0.8rem;" th:text="${d.maestro?.correo}">correo@maestro.com</span>
+                </div>
+                <span class="badge bg-primary rounded-pill text-white"
+                      th:text="${d.diaSemana} + ' de ' + ${d.horaInicio} + ' a ' + ${d.horaFin}">
+                    Lunes de 09:00 a 11:00
+                </span>
+            </li>
+            <li th:if="${#lists.isEmpty(disponibilidades)}" class="list-group-item text-muted text-center py-3 small">
+                ⚠️ Los maestros aún no publican horarios. Puedes proponer tu fecha libremente.
+            </li>
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

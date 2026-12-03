@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración - Usuarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-4 mb-4">
+    <span class="navbar-brand">Administración del Sistema</span>
+    <form th:action="@{/logout}" method="post" class="m-0">
+        <button class="btn btn-outline-light btn-sm" type="submit">Cerrar Sesión</button>
+    </form>
+</nav>
+
+<div class="container">
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <!-- Formulario para agregar usuario -->
+    <div class="card shadow-sm p-4 mb-4">
+        <h4 class="mb-3">Agregar Nuevo Usuario</h4>
+        <form th:action="@{/admin/usuarios/crear}" method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Nombre</label>
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Correo</label>
+                <input type="email" name="correo" class="form-control" placeholder="usuario@univ.edu" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" placeholder="Contraseña inicial" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select" required>
+                    <option value="ALUMNO">ALUMNO</option>
+                    <option value="MAESTRO">MAESTRO</option>
+                    <option value="ADMIN">ADMIN</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Crear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lista de usuarios -->
+    <div class="card shadow-sm p-4">
+        <h4 class="mb-3">Usuarios Registrados</h4>
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Restablecer Contraseña</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.nombre}">Nombre</td>
+                <td th:text="${u.correo}">correo@univ.edu</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${u.rol == 'ADMIN' ? 'bg-danger' : (u.rol == 'MAESTRO' ? 'bg-primary' : 'bg-success')}"
+                          th:text="${u.rol}">ROL</span>
+                </td>
+                <td>
+                    <form th:action="@{/admin/usuarios/cambiar-password}" method="post" class="d-flex gap-1">
+                        <input type="hidden" name="id" th:value="${u.id}">
+                        <input type="password" name="nuevaPassword" class="form-control form-control-sm" placeholder="Nueva clave" required>
+                        <button type="submit" class="btn btn-sm btn-warning">Guardar</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:if="${u.correo != adminActual}"
+                          th:action="@{/admin/usuarios/eliminar}" method="post"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                        <input type="hidden" name="id" th:value="${u.id}">
+                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                    <span th:if="${u.correo == adminActual}" class="text-muted small">Sesión actual</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
